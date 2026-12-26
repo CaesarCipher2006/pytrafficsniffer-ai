@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /home/shriyakhanna/pytrafficsniffer
+cd "$(dirname "$0")"
 echo "[*] Starting Ollama AI service..."
 pgrep -x ollama >/dev/null || ollama serve >/dev/null 2>&1 &
 sleep 1
