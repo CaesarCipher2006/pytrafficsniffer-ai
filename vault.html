@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Saved Threat Vault — PyTrafficSniffer AI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    button { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-left: 8px; }
+    .csv { background: #059669; }
+    .del { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #334155; text-align: left; }
+    th { background: #0b1120; color: #94a3b8; text-transform: uppercase; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h2>Saved Suspicious Alerts & IPS Audit Log (Persists Across Reboots)</h2>
+    <div>
+      <button onclick="loadAlerts()">Refresh</button>
+      <button class="csv" onclick="window.location.href='/export_csv'">Download CSV</button>
+      <button class="del" onclick="wipeAll()">Delete All Records</button>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Time</th><th>Type</th><th>Process</th><th>Summary</th><th>Details</th><th>Action</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    async function loadAlerts() {
+      const r = await fetch('/saved_alerts');
+      const d = await r.json();
+      const tb = document.getElementById('rows');
+      tb.innerHTML = d.alerts.length ? '' : '<tr><td colspan="6">No saved alerts yet.</td></tr>';
+      d.alerts.forEach(a => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${a.timestamp}</td><td>${a.event_type}</td><td>${a.process_name}</td><td>${a.summary}</td><td>${a.details.replace(/\n/g,' | ')}</td><td><button class="del" onclick="delOne(${a.id})">Delete</button></td>`;
+        tb.appendChild(tr);
+      });
+    }
+    async function delOne(id) { await fetch('/saved_alerts/' + id, { method: 'DELETE' }); loadAlerts(); }
+    async function wipeAll() { await fetch('/saved_alerts', { method: 'DELETE' }); loadAlerts(); }
+    loadAlerts();
+  </script>
+</body>
+</html>

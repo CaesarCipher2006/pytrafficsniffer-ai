@@ -1,0 +1,9 @@
+scapy
+mitmproxy
+fastapi
+uvicorn
+python-magic
+scikit-learn
+numpy
+requests
+psutil
